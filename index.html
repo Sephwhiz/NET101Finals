@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NET101 Final Exam Review</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-eye: #e8f0e8;
+      --card-bg: #ffffff;
+      --text-main: #2c3e50;
+      --text-muted: #5a6b7c;
+      --accent: #3a7d44;
+      --correct-bg: #d4edda;
+      --correct-border: #28a745;
+      --wrong-bg: #f8d7da;
+      --wrong-border: #dc3545;
+    }
+    body {
+      background-color: var(--bg-eye);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding-bottom: 80px;
+    }
+    .header-card {
+      background: var(--accent);
+      color: white;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .quiz-section {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border-left: 5px solid var(--accent);
+    }
+    .question-text { font-size: 1.05rem; font-weight: 500; margin-bottom: 12px; }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 15px;
+      margin: 6px 0;
+      border: 2px solid #e0e4e8;
+      border-radius: 8px;
+      background: #fafbfc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--text-main);
+    }
+    .option-btn:hover { background: #f0f4f8; border-color: #cbd5e0; }
+    .option-btn.selected { border-color: #0d6efd; background: #e7f1ff; }
+    .option-btn.correct { border-color: var(--correct-border); background: var(--correct-bg); color: #155724; }
+    .option-btn.wrong { border-color: var(--wrong-border); background: var(--wrong-bg); color: #721c24; }
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #e0e4e8;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.2s;
+    }
+    .text-input.correct { border-color: var(--correct-border); background: var(--correct-bg); color: #155724; }
+    .text-input.wrong { border-color: var(--wrong-border); background: var(--wrong-bg); color: #721c24; }
+    .explanation-box {
+      display: none;
+      margin-top: 15px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .explanation-box strong { color: var(--accent); }
+    .score-display {
+      font-size: 1.8rem;
+      font-weight: bold;
+      text-align: center;
+      padding: 25px;
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+    }
+    .btn-quiz {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-top: 20px;
+    }
+    .badge-section { font-size: 0.85rem; padding: 4px 10px; border-radius: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container py-4" style="max-width: 850px;">
+    <div class="header-card text-center">
+      <h2 class="mb-1">NET101 Final Exam Review</h2>
+      <p class="mb-0 opacity-75">Modules 4 & 5 | Packet Tracer Activities | 50 Items</p>
+    </div>
+
+    <div id="score-display" class="score-display d-none">
+      Your Score: <span id="score-text">0/50</span>
+      <div class="mt-2 text-muted" style="font-size: 1rem;">Review explanations below to strengthen your understanding.</div>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <button id="submit-btn" class="btn btn-success btn-quiz">Submit Answers</button>
+    <button id="retake-btn" class="btn btn-outline-secondary btn-quiz d-none">Retake Quiz</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const quizData = [
+      // MULTIPLE CHOICE (1-20)
+      {id:1,type:'mc',q:'What is the maximum length for a UTP cable segment?',options:['50 meters','100 meters','150 meters','200 meters'],ans:'100 meters',exp:'Why 100 meters? Ethernet IEEE 802.3 standards limit UTP to 100m because signal attenuation and timing delays would corrupt data beyond this point. Shorter lengths waste capacity, while 150m+ violate specs and cause packet loss.'},
+      {id:2,type:'mc',q:'Which IPv4 address is a private IP?',options:['8.8.8.8','172.32.1.1','192.168.1.10','203.0.113.5'],ans:'192.168.1.10',exp:'Why private? RFC 1918 reserves 192.168.x.x, 10.x.x.x, and 172.16-31.x.x for local use. They are not routed on the public internet, saving global addresses and adding local security. 8.8.8.8 and 203.x.x.x are public.'},
+      {id:3,type:'mc',q:'How many bits are in an IPv4 address?',options:['16 bits','32 bits','64 bits','128 bits'],ans:'32 bits',exp:'Why 32 bits? IPv4 splits into 4 octets (8 bits × 4 = 32 bits). This allows approximately 4.3 billion addresses. IPv6 uses 128 bits to solve IPv4 exhaustion.'},
+      {id:4,type:'mc',q:'Which cable type connects two PCs directly in Packet Tracer?',options:['Straight cable','Fiber optic','Crossover cable','Coaxial cable'],ans:'Crossover cable',exp:'Why crossover? PCs and switches use opposite pinouts for Tx/Rx. Crossover swaps pins 1↔3 and 2↔6 so Tx on PC1 connects to Rx on PC2. Straight cables would mismatch transmit/receive lines.'},
+      {id:5,type:'mc',q:'What does MAC address stand for?',options:['Main Access Control','Media Access Control','Multiple Address Code','Machine Assigned Connection'],ans:'Media Access Control',exp:'Why Media Access Control? It operates at Layer 2 (Data Link) to control how devices access the physical medium. It ensures frames reach the correct NIC on a local segment.'},
+      {id:6,type:'mc',q:'Which subnet mask equals /24 in CIDR notation?',options:['255.0.0.0','255.255.0.0','255.255.255.0','255.255.255.255'],ans:'255.255.255.0',exp:'Why 255.255.255.0? CIDR /24 means 24 bits are fixed for the network. In binary: 11111111.11111111.11111111.00000000 = 255.255.255.0. It leaves 8 bits for hosts (254 usable).'},
+      {id:7,type:'mc',q:'Which UTP category supports 1 Gbps up to 100 meters?',options:['Cat3','Cat5','Cat5e','Cat7'],ans:'Cat5e',exp:'Why Cat5e? "e" means Enhanced. It reduces crosstalk enough for Gigabit Ethernet (1000 Mbps) over standard 100m runs. Cat5 maxes at 100 Mbps; Cat6/Cat7 support higher speeds or shielding.'},
+      {id:8,type:'mc',q:'What is the main advantage of STP over UTP?',options:['Cheaper cost','Smaller size','Better protection against interference','Longer cable length'],ans:'Better protection against interference',exp:'Why shielding? STP adds foil/braiding around wire pairs, blocking EMI/RFI from fluorescent lights or motors. UTP relies only on twisting, making it cheaper but vulnerable in noisy environments.'},
+      {id:9,type:'mc',q:'Which rule allows you to replace consecutive zero segments in IPv6 with "::"?',options:['Rule 1','Rule 2','Rule 3','Rule 4'],ans:'Rule 2',exp:'Why Rule 2? IPv6 addresses are long. Rule 2 lets you compress ONE group of consecutive all-zero hextets with "::" to save space. Using it twice would make addresses ambiguous.'},
+      {id:10,type:'mc',q:'In your ComLab activity, what device connects 40 PC clients within one LAN?',options:['Router','Hub','Switch','Server'],ans:'Switch',exp:'Why a switch? Switches operate at Layer 2, learning MAC addresses and forwarding frames only to the correct port. This reduces collisions and scales efficiently for 40+ devices. Hubs broadcast to all; routers connect networks.'},
+      {id:11,type:'mc',q:'Which IP assignment type is best for a PC SERVER in Packet Tracer?',options:['Dynamic','DHCP','Static','Automatic'],ans:'Static',exp:'Why static? Servers provide services (web, file, print). If their IP changed via DHCP, clients could not reliably find them. Static IPs ensure constant addressing for services and remote access.'},
+      {id:12,type:'mc',q:'What connector is used for UTP cables?',options:['BNC','RJ-11','RJ-45','USB'],ans:'RJ-45',exp:'Why RJ-45? It has 8 pins to match the 4 twisted pairs in Ethernet cable. RJ-11 has 4/6 pins (used for telephones). RJ-45 follows TIA/EIA-568 standards for reliable high-speed data.'},
+      {id:13,type:'mc',q:'How many octets are in an IPv4 address?',options:['2','4','6','8'],ans:'4',exp:'Why 4 octets? IPv4 is 32 bits. 32 ÷ 8 = 4 octets. Each octet is separated by dots (dotted-decimal), making it human-readable compared to raw binary.'},
+      {id:14,type:'mc',q:'Which topology connects all devices to a central switch?',options:['Bus','Ring','Star','Mesh'],ans:'Star',exp:'Why star? All endpoints wire back to a central device (switch/hub). If one cable fails, only that device loses connection. This is why modern LANs (like your ComLab) use star topology.'},
+      {id:15,type:'mc',q:'What is the decimal range of one IPv4 octet?',options:['0-128','0-255','0-512','0-1024'],ans:'0-255',exp:'Why 0-255? 8 bits = 2^8 = 256 possible values. Counting from 0 gives 0 to 255. 256 would require 9 bits, breaking IPv4 structure.'},
+      {id:16,type:'mc',q:'Which IPv6 rule says you can omit leading zeros in a hextet?',options:['Rule 1','Rule 2','Rule 3','Rule 4'],ans:'Rule 1',exp:'Why Rule 1? IPv6 hextets are 16 bits. Leading zeros do not change value (0DB8 = DB8). Dropping them shortens addresses without losing information, improving readability.'},
+      {id:17,type:'mc',q:'In Packet Tracer, what color link light means successful connection?',options:['Red','Orange','Green','Blue'],ans:'Green',exp:'Why green? Packet Tracer simulates link status. Green = active Layer 1/2 connection, correct cable type, and matching duplex/speed. Red = physical mismatch or wrong cable; orange = negotiating.'},
+      {id:18,type:'mc',q:'Which command tests connectivity between two devices in Packet Tracer?',options:['ipconfig','tracert','ping','netstat'],ans:'ping',exp:'Why ping? It sends ICMP Echo Requests and waits for Echo Replies. Successful replies prove Layer 3 (IP) routing and basic network path functionality. ipconfig shows config, tracert maps hops.'},
+      {id:19,type:'mc',q:'How many switches are required per ComLab network in Activity 3?',options:['1','2','3','4'],ans:'3',exp:'Why 3 switches? Your activity specified 3 switches per ComLab to distribute 40 PCs, avoid port exhaustion on a single switch, and practice inter-switch cabling and VLAN segmentation.'},
+      {id:20,type:'mc',q:'Which address type identifies a device on the LOCAL network only?',options:['Public IP','Private IP','MAC Address','Gateway Address'],ans:'MAC Address',exp:'Why MAC? MAC is burned into the NIC and used only within the same broadcast domain (Layer 2). IPs route across networks; MACs handle frame delivery on the local wire/switch.'},
+
+      // TRUE/FALSE (21-30)
+      {id:21,type:'tf',q:'UTP cable is more expensive than STP cable.',ans:'False',exp:'Why false? UTP lacks shielding, reducing material and manufacturing costs. STP adds metal foil/braiding and grounding requirements, making it costlier but necessary in industrial/noisy settings.'},
+      {id:22,type:'tf',q:'IPv6 uses hexadecimal format.',ans:'True',exp:'Why true? IPv6 is 128 bits. Hexadecimal (0-9, A-F) compresses 4 bits into 1 character. 128 ÷ 4 = 32 hex digits, grouped into 8 hextets. Binary would be too long for humans to manage.'},
+      {id:23,type:'tf',q:'A straight cable connects similar devices like PC-to-PC.',ans:'False',exp:'Why false? Similar devices (PC-PC, Switch-Switch) use the same Tx/Rx pinouts. Straight cable would connect Tx-to-Tx, causing silence. Crossover swaps pins so devices can communicate.'},
+      {id:24,type:'tf',q:'MAC address can change when a device moves to another network.',ans:'False',exp:'Why false? MAC is hardware-bound (Layer 2). It stays constant regardless of location. IP addresses change because they represent logical location (Layer 3) on different subnets.'},
+      {id:25,type:'tf',q:'192.168.x.x is an example of a public IP address.',ans:'False',exp:'Why false? 192.168.x.x is strictly reserved by IANA for private networks. Routers drop packets with these addresses on the public internet to prevent routing chaos and conserve global IP space.'},
+      {id:26,type:'tf',q:'In Activity 1, each LAN must have at least 5 devices.',ans:'True',exp:'Why true? Your activity required 5 separate LANs with ≥5 devices each to practice subnetting, IP assignment, and intra-LAN connectivity verification in Packet Tracer.'},
+      {id:27,type:'tf',q:'Subnet mask helps separate network and host portions of an IP.',ans:'True',exp:'Why true? Computers AND the IP with the subnet mask in binary. 1s keep the network portion, 0s reveal the host portion. Without it, routers could not know where the local network ends.'},
+      {id:28,type:'tf',q:'Cat3 cable supports 100 Mbps speed.',ans:'False',exp:'Why false? Cat3 was designed for 10BASE-T Ethernet (10 Mbps) and voice. Its looser twisting causes crosstalk at higher frequencies. Cat5e/Cat6 are required for 100 Mbps+.'},
+      {id:29,type:'tf',q:'Dynamic IP addresses are assigned by DHCP.',ans:'True',exp:'Why true? DHCP (Dynamic Host Configuration Protocol) automates IP leasing. When a device joins, DHCP offers an IP, subnet mask, gateway, and DNS. This scales better than manual assignment.'},
+      {id:30,type:'tf',q:'In Packet Tracer, a printer can be added as a network device.',ans:'True',exp:'Why true? Packet Tracer includes network printers. You assign it an IP and connect it to a switch, simulating real LAN resource sharing and testing IP/MAC routing.'},
+
+      // IDENTIFICATION (31-40)
+      {id:31,type:'id',q:'Cable type used to connect a PC to a SWITCH in Packet Tracer.',ans:'STRAIGHT',exp:'Why straight? PC and switch use complementary wiring standards. Straight cable aligns PC Tx pins to switch Rx pins automatically. No pin swapping is needed for dissimilar devices.'},
+      {id:32,type:'id',q:'Tab in Packet Tracer PC where you find the Command Prompt.',ans:'DESKTOP',exp:'Why Desktop? Packet Tracer simulates an OS interface. The Desktop tab houses utilities like IP Config, Command Prompt, and Web Browser for testing network configurations.'},
+      {id:33,type:'id',q:'Device icon that connects multiple devices in the same LAN (used in ComLab activity).',ans:'SWITCH',exp:'Why switch? Switches learn MAC addresses and create direct data paths between ports. They replace hubs in modern LANs because they eliminate collisions and increase bandwidth efficiency.'},
+      {id:34,type:'id',q:'Address format: 2001:0db8:85a3::8a2e:0370:7334',ans:'IPV6',exp:'Why IPv6? The colons, hextets, and "::" compression are exclusive to IPv6. IPv4 uses dots and decimal. IPv6 128-bit structure solves IPv4 exhaustion and enables auto-configuration.'},
+      {id:35,type:'id',q:'The 48-bit hardware address assigned by manufacturer (shown in ipconfig /all).',ans:'MAC',exp:'Why MAC? Manufacturers burn a unique 48-bit identifier into each NIC. It is used at Layer 2 for frame delivery. Unlike IP, it never changes unless manually spoofed.'},
+      {id:36,type:'id',q:'Cable wiring standard where both ends use T568B.',ans:'STRAIGHT',exp:'Why straight? T568B on both ends maintains identical pinouts. This matches dissimilar device pairs (PC-Switch, Router-Switch) so transmit/receive lines align correctly.'},
+      {id:37,type:'id',q:'Tool in Packet Tracer to test if two devices can communicate.',ans:'PING',exp:'Why ping? It verifies Layer 3 reachability. By sending ICMP packets and measuring reply times, you confirm IP routing, subnet masks, and gateway configurations are correct.'},
+      {id:38,type:'id',q:'Number of PC CLIENTS required per ComLab network in Activity 3.',ans:'40',exp:'Why 40? Your design specified 40 clients to simulate a realistic classroom/lab density, forcing you to calculate port requirements, subnet sizes, and switch interconnections.'},
+      {id:39,type:'id',q:'IPv4 address class that starts with 192.168 (used for private networks).',ans:'CLASS C',exp:'Why Class C? Class C ranges 192.0.0.0-223.255.255.255. 192.168.x.x is the most common private block because it allows 256 addresses per subnet, ideal for small LANs.'},
+      {id:40,type:'id',q:'What you assign to a SERVER so its address does not change.',ans:'STATIC',exp:'Why static? Servers need predictable addresses so clients, firewalls, and DNS can consistently route requests. DHCP leases expire or change; static guarantees permanence.'},
+
+      // ENUMERATION (41-50)
+      {id:41,type:'enum',q:'Name THREE types of network topologies you created in Activity 2.',ans:'BUS, RING, STAR',exp:'Why these three? They define physical layout. Bus uses one backbone (cheap but fragile), Ring passes tokens sequentially (fair but single-point failure), Star centralizes to a switch (scalable, modern standard).'},
+      {id:42,type:'enum',q:'Name THREE UTP cable categories and their max speeds.',ans:'CAT3-10MBPS, CAT5-100MBPS, CAT5E-1GBPS',exp:'Why these speeds? Twisting frequency and wire gauge determine bandwidth. Cat3 (10MHz) = 10Mbps. Cat5 (100MHz) = 100Mbps. Cat5e adds tighter twisting and specs for 1Gbps.'},
+      {id:43,type:'enum',q:'Name TWO rules for shortening IPv6 addresses.',ans:'OMIT LEADING ZEROS, OMIT ALL ZERO SEGMENT',exp:'Why these rules? IPv6 is long. Rule 1 drops unnecessary leading zeros per hextet. Rule 2 collapses one consecutive zero block. Together, they make addresses readable without losing routing data.'},
+      {id:44,type:'enum',q:'Name TWO differences between MAC address and IP address.',ans:'MAC IS FIXED HARDWARE IP CAN CHANGE, MAC IS LOCAL IP IS FOR ROUTING',exp:'Why different? MAC is a physical ID burned into the NIC (Layer 2) for local delivery. IP is a logical address (Layer 3) assigned by network admins/DHCP for global routing and subnetting.'},
+      {id:45,type:'enum',q:'Name TWO advantages of UTP cable.',ans:'CHEAPER, EASIER TO INSTALL',exp:'Why UTP advantages? No shielding means lower material cost, lighter weight, and smaller diameter. This makes it ideal for office/school ceilings, conduits, and cost-sensitive deployments.'},
+      {id:46,type:'enum',q:'Name TWO disadvantages of UTP cable.',ans:'100 METER LIMIT, NO SHIELDING',exp:'Why these limits? Signal degrades after 100m due to resistance/capacitance. Without shielding, nearby power lines or motors can induce noise, making UTP unsuitable for industrial or long-haul links.'},
+      {id:47,type:'enum',q:'Name the three common subnet masks for home networking.',ans:'255.0.0.0, 255.255.0.0, 255.255.255.0',exp:'Why these three? These represent 8-bit, 16-bit, and 24-bit network portions respectively, covering Class A, B, and C private networks commonly used in homes.'},
+      {id:48,type:'enum',q:'Name TWO types of twisted pair cables.',ans:'STRAIGHT, CROSSOVER',exp:'Why two types? Straight connects dissimilar devices (PC-Switch). Crossover connects similar devices (PC-PC, Switch-Switch) by swapping transmit/receive pins.'},
+      {id:49,type:'enum',q:'What are the two main functions of IP addressing?',ans:'IDENTIFY HOST, PROVIDE LOCATION',exp:'Why two functions? IP identifies the network interface (who you are) and provides the location in the network topology (where you are) for routing purposes.'},
+      {id:50,type:'enum',q:'Name TWO IPv6 address compression rules.',ans:'RULE 1 OMIT LEADING ZEROS, RULE 2 DOUBLE COLON',exp:'Why these rules? Rule 1 omits leading zeros in hextets (0DB8→DB8). Rule 2 uses :: for one consecutive zero block. Both reduce address length without losing information.'}
+    ];
+
+    const container = document.getElementById('quiz-container');
+
+    function renderQuiz() {
+      let html = '';
+      quizData.forEach((item) => {
+        let inputHtml = '';
+        if (item.type === 'mc') {
+          inputHtml = '<div class="d-flex flex-column gap-2">' +
+            item.options.map((opt) => '<div class="option-btn" data-q="' + item.id + '" data-val="' + opt + '">' + opt + '</div>').join('') +
+            '</div>';
+        } else if (item.type === 'tf') {
+          inputHtml = '<div class="d-flex gap-3">' +
+            '<div class="option-btn" style="flex:1" data-q="' + item.id + '" data-val="True">True</div>' +
+            '<div class="option-btn" style="flex:1" data-q="' + item.id + '" data-val="False">False</div>' +
+            '</div>';
+        } else {
+          inputHtml = '<input type="text" class="text-input" id="input-' + item.id + '" placeholder="Type your answer...">';
+        }
+
+        const badgeClass = item.type === 'mc' ? 'bg-primary' : item.type === 'tf' ? 'bg-info' : item.type === 'id' ? 'bg-warning text-dark' : 'bg-success';
+        const badgeText = item.type === 'mc' ? 'MC' : item.type === 'tf' ? 'T/F' : item.type === 'id' ? 'ID' : 'ENUM';
+
+        html += '<div class="quiz-section" data-id="' + item.id + '">' +
+          '<span class="badge ' + badgeClass + ' badge-section mb-2">' + badgeText + '</span>' +
+          '<div class="question-text">' + item.id + '. ' + item.q + '</div>' +
+          inputHtml +
+          '<div class="explanation-box" id="exp-' + item.id + '"></div>' +
+          '</div>';
+      });
+      container.innerHTML = html;
+      setupClickHandlers();
+    }
+
+    function setupClickHandlers() {
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          if (document.getElementById('submit-btn').classList.contains('d-none')) return;
+          const qId = this.getAttribute('data-q');
+          document.querySelectorAll('.option-btn[data-q="' + qId + '"]').forEach(b => b.classList.remove('selected'));
+          this.classList.add('selected');
+        });
+      });
+    }
+
+    document.getElementById('submit-btn').addEventListener('click', function() {
+      let score = 0;
+
+      quizData.forEach(item => {
+        let userAns = '';
+        const section = document.querySelector('.quiz-section[data-id="' + item.id + '"]');
+        const expBox = document.getElementById('exp-' + item.id);
+
+        if (item.type === 'mc' || item.type === 'tf') {
+          const selected = section.querySelector('.option-btn.selected');
+          if (selected) {
+            userAns = selected.getAttribute('data-val');
+          }
+          if (userAns === item.ans) {
+            if (selected) selected.classList.add('correct');
+            score++;
+          } else {
+            if (selected) selected.classList.add('wrong');
+            section.querySelectorAll('.option-btn').forEach(btn => {
+              if (btn.getAttribute('data-val') === item.ans) btn.classList.add('correct');
+            });
+          }
+        } else {
+          const input = document.getElementById('input-' + item.id);
+          if (input) userAns = input.value.trim().toUpperCase();
+
+          let match = false;
+          
+          // FIXED: Only check if user actually provided an answer
+          if (userAns && userAns.length > 0) {
+            if (item.type === 'id') {
+              // Check if answer matches or contains the correct answer
+              if (userAns === item.ans || item.ans.includes(userAns) || userAns.includes(item.ans)) {
+                match = true;
+              }
+            } else if (item.type === 'enum') {
+              // Split user answer and correct answer by commas or spaces
+              const userParts = userAns.split(/[,\s]+/).filter(s => s.length > 0);
+              const correctParts = item.ans.toUpperCase().split(/[,\s]+/).filter(s => s.length > 0);
+              
+              // Check if user provided at least 2 correct answers
+              const matches = userParts.filter(u => correctParts.some(c => c.includes(u) || u.includes(c)));
+              if (matches.length >= Math.min(2, correctParts.length)) {
+                match = true;
+              }
+            }
+          }
+
+          if (match) {
+            if (input) input.classList.add('correct');
+            score++;
+          } else {
+            if (input) input.classList.add('wrong');
+          }
+        }
+
+        // Show explanation for all questions
+        expBox.innerHTML = '<strong>Correct Answer:</strong> ' + item.ans + '<br><br><strong>Why?</strong> ' + item.exp;
+        expBox.style.display = 'block';
+      });
+
+      document.getElementById('score-text').textContent = score + '/50';
+      document.getElementById('score-display').classList.remove('d-none');
+      this.classList.add('d-none');
+      document.getElementById('retake-btn').classList.remove('d-none');
+      
+      // Disable all inputs
+      document.querySelectorAll('.text-input, .option-btn').forEach(el => el.style.pointerEvents = 'none');
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('retake-btn').addEventListener('click', function() {
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.classList.remove('selected', 'correct', 'wrong');
+        btn.style.pointerEvents = 'auto';
+      });
+      document.querySelectorAll('.text-input').forEach(inp => {
+        inp.value = '';
+        inp.classList.remove('correct', 'wrong');
+        inp.style.pointerEvents = 'auto';
+      });
+      document.querySelectorAll('.explanation-box').forEach(box => box.style.display = 'none');
+      document.getElementById('score-display').classList.add('d-none');
+      document.getElementById('submit-btn').classList.remove('d-none');
+      this.classList.add('d-none');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>
